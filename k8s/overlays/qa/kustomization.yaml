@@ -1,0 +1,32 @@
+# QA environment = base + qa-specific changes
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: qa             # every resource goes into the "qa" namespace
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - ../../base
+
+images:
+  - name: notes-backend
+    newTag: v1
+  - name: notes-frontend
+    newTag: v1
+
+patches:
+  # QA hostname
+  - target:
+      kind: Ingress
+      name: frontend
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: notes-qa.local
+  # QA runs 2 backend replicas (closer to production)
+  - target:
+      kind: Deployment
+      name: backend
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2

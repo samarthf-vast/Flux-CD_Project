@@ -1,0 +1,10 @@
+# Base = what is COMMON to every environment.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - mongodb.yaml
+  - backend.yaml
+  - frontend.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: notes-app
