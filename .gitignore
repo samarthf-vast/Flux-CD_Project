@@ -1,0 +1,4 @@
+node_modules/
+# Never commit real secrets
+*.secret.yaml
+.env

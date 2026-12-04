@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes App</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; padding: 24px; color: #222; }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 { margin-bottom: 4px; }
+    .env { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #fff; background: #888; }
+    .env.dev { background: #2e7d32; }
+    .env.qa { background: #ef6c00; }
+    form, .note { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-top: 16px; }
+    input, textarea { width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 4px; font: inherit; }
+    textarea { min-height: 70px; }
+    button { padding: 6px 14px; border: none; border-radius: 4px; cursor: pointer; font: inherit; }
+    .primary { background: #1976d2; color: #fff; }
+    .secondary { background: #e0e0e0; }
+    .danger { background: #d32f2f; color: #fff; }
+    .note h3 { margin: 0 0 6px; }
+    .note p { white-space: pre-wrap; margin: 0 0 10px; }
+    .note small { color: #777; display: block; margin-bottom: 8px; }
+    .error { color: #d32f2f; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📝 Notes App</h1>
+    <span id="env" class="env">connecting...</span>
+
+    <!-- Create / Update form -->
+    <form id="noteForm">
+      <input id="noteId" type="hidden" />
+      <input id="title" placeholder="Title" required />
+      <textarea id="content" placeholder="Write your note..."></textarea>
+      <button type="submit" class="primary" id="submitBtn">Add Note</button>
+      <button type="button" class="secondary" id="cancelBtn" style="display:none">Cancel</button>
+    </form>
+
+    <div id="error" class="error"></div>
+    <div id="notes"></div>
+  </div>
+
+  <script>
+    // All calls go to /api/... -> nginx forwards them to the backend Service
+    const API = "/api/notes";
+    const $ = (id) => document.getElementById(id);
+
+    async function request(url, options = {}) {
+      const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...options });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || data.status || res.statusText);
+      return data;
+    }
+
+    async function showEnv() {
+      try {
+        const h = await request("/api/health");
+        $("env").textContent = `ENV: ${h.env.toUpperCase()} · DB: ${h.status}`;
+        $("env").className = `env ${h.env}`;
+      } catch (e) {
+        $("env").textContent = "Backend unreachable";
+      }
+    }
+
+    // READ
+    async function loadNotes() {
+      try {
+        const notes = await request(API);
+        $("error").textContent = "";
+        $("notes").innerHTML = notes.length ? "" : "<p>No notes yet. Add one above!</p>";
+        notes.forEach((n) => {
+          const div = document.createElement("div");
+          div.className = "note";
+          div.innerHTML = `<h3></h3><p></p><small>Updated: ${new Date(n.updatedAt).toLocaleString()}</small>
+            <button class="secondary">Edit</button> <button class="danger">Delete</button>`;
+          div.querySelector("h3").textContent = n.title;     // textContent = safe from XSS
+          div.querySelector("p").textContent = n.content;
+          const [editBtn, delBtn] = div.querySelectorAll("button");
+          editBtn.onclick = () => startEdit(n);
+          delBtn.onclick = () => deleteNote(n._id);
+          $("notes").appendChild(div);
+        });
+      } catch (e) {
+        $("error").textContent = "Error loading notes: " + e.message;
+      }
+    }
+
+    // CREATE + UPDATE
+    $("noteForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const id = $("noteId").value;
+      const body = JSON.stringify({ title: $("title").value, content: $("content").value });
+      try {
+        if (id) await request(`${API}/${id}`, { method: "PUT", body });
+        else await request(API, { method: "POST", body });
+        resetForm();
+        loadNotes();
+      } catch (e) {
+        $("error").textContent = "Error saving note: " + e.message;
+      }
+    };
+
+    // DELETE
+    async function deleteNote(id) {
+      if (!confirm("Delete this note?")) return;
+      try {
+        await request(`${API}/${id}`, { method: "DELETE" });
+        loadNotes();
+      } catch (e) {
+        $("error").textContent = "Error deleting note: " + e.message;
+      }
+    }
+
+    function startEdit(n) {
+      $("noteId").value = n._id;
+      $("title").value = n.title;
+      $("content").value = n.content;
+      $("submitBtn").textContent = "Update Note";
+      $("cancelBtn").style.display = "inline-block";
+      window.scrollTo(0, 0);
+    }
+
+    function resetForm() {
+      $("noteForm").reset();
+      $("noteId").value = "";
+      $("submitBtn").textContent = "Add Note";
+      $("cancelBtn").style.display = "none";
+    }
+    $("cancelBtn").onclick = resetForm;
+
+    showEnv();
+    loadNotes();
+  </script>
+</body>
+</html>

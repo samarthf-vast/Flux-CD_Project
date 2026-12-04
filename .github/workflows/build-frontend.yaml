@@ -1,0 +1,39 @@
+# CI pipeline: BUILD + PUSH frontend image only. Deployment is done by Flux CD.
+name: Build and Push Frontend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/frontend/**"   # only runs when frontend code changes
+  workflow_dispatch: {}
+
+env:
+  DOCKERHUB_USERNAME: samarthf
+  IMAGE_NAME: notes-frontend
+  # Semver tag: 1.0.<run number of THIS workflow>  e.g. 1.0.1, 1.0.2 ...
+  IMAGE_TAG: 1.0.${{ github.run_number }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}   # stored in GitHub repo secrets, never in code
+
+      - name: Build and push ${{ env.IMAGE_NAME }}
+        uses: docker/build-push-action@v6
+        with:
+          context: app/frontend
+          push: true
+          tags: ${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}

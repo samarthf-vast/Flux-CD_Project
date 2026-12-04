@@ -1,0 +1,25 @@
+# DEV environment = base + dev-specific changes
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: dev            # every resource goes into the "dev" namespace
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - ../../base
+
+# Which image versions run in dev
+images:
+  - name: notes-backend
+    newTag: v1
+  - name: notes-frontend
+    newTag: v1
+
+patches:
+  # Dev hostname
+  - target:
+      kind: Ingress
+      name: frontend
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: notes-dev.local
