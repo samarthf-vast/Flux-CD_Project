@@ -5,8 +5,8 @@ metadata:
   name: notes-qa
   namespace: flux-system
 spec:
-  interval: 5m              # re-apply every 5 min (also fixes drift)
-  path: ./k8s/overlays/qa   # folder in the repo to apply
+  interval: 5m            
+  path: ./k8s/overlays/qa   #
   prune: true               # delete resources that are removed from Git
   sourceRef:
     kind: GitRepository

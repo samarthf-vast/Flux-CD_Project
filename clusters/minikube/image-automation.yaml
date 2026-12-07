@@ -76,5 +76,5 @@ spec:
     push:
       branch: main
   update:
-    path: ./k8s/overlays/dev    # only files in the dev overlay are updated (qa is promoted manually)
-    strategy: Setters           # update lines that have an {"$imagepolicy": ...} marker
+    path: ./k8s/overlays/dev    
+    strategy: Setters          
