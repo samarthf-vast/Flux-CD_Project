@@ -9,9 +9,11 @@ resources:
 
 images:
   - name: notes-backend
-    newTag: v1
+    newName: samarthf/notes-backend      # pull from Docker Hub
+    newTag: 1.0.1
   - name: notes-frontend
-    newTag: v1
+    newName: samarthf/notes-frontend
+    newTag: 1.0.1
 
 patches:
   # QA hostname

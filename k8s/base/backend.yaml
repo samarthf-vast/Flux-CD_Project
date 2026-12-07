@@ -47,7 +47,7 @@ spec:
             tcpSocket:
               port: 5000
             initialDelaySeconds: 15
-            periodSeconds: 20
+            periodSeconds: 20 
           resources:
             requests:
               cpu: 50m

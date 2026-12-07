@@ -10,9 +10,11 @@ resources:
 # Which image versions run in dev
 images:
   - name: notes-backend
-    newTag: v1
+    newName: samarthf/notes-backend      # pull from Docker Hub
+    newTag: 1.0.1 # {"$imagepolicy": "flux-system:notes-backend:tag"}
   - name: notes-frontend
-    newTag: v1
+    newName: samarthf/notes-frontend
+    newTag: 1.0.1 # {"$imagepolicy": "flux-system:notes-frontend:tag"}
 
 patches:
   # Dev hostname
