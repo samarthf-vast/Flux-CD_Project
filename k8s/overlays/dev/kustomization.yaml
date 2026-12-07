@@ -11,10 +11,10 @@ resources:
 images:
   - name: notes-backend
     newName: samarthf/notes-backend      # pull from Docker Hub
-    newTag: 1.0.1
+    newTag: 1.0.1 # {"$imagepolicy": "flux-system:notes-backend:tag"}
   - name: notes-frontend
     newName: samarthf/notes-frontend
-    newTag: 1.0.1
+    newTag: 1.0.1 # {"$imagepolicy": "flux-system:notes-frontend:tag"}
 
 patches:
   # Dev hostname
