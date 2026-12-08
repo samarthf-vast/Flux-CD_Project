@@ -1,21 +1,19 @@
 # DEV environment = base + dev-specific changes
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: dev            # every resource goes into the "dev" namespace
+namespace: dev # every resource goes into the "dev" namespace
 resources:
   - namespace.yaml
   - configmap.yaml
   - ../../base
-
 # Which image versions run in dev
 images:
   - name: notes-backend
-    newName: samarthf/notes-backend      # pull from Docker Hub
+    newName: samarthf/notes-backend # pull from Docker Hub
     newTag: 1.0.1 # {"$imagepolicy": "flux-system:notes-backend:tag"}
   - name: notes-frontend
     newName: samarthf/notes-frontend
-    newTag: 1.0.1 # {"$imagepolicy": "flux-system:notes-frontend:tag"}
-
+    newTag: 1.0.2 # {"$imagepolicy": "flux-system:notes-frontend:tag"}
 patches:
   # Dev hostname
   - target:
