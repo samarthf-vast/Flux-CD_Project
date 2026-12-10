@@ -1,0 +1,76 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: notes-backend
+  namespace: flux-system
+spec:
+  image: docker.io/samarthf/notes-backend
+  interval: 5m
+---
+# 2. ImagePolicy: which tag counts as the newest
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: notes-backend
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: notes-backend
+  policy:
+    semver:
+      range: ">=1.0.0"
+---
+# ---------- Frontend ----------
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: notes-frontend
+  namespace: flux-system
+spec:
+  image: docker.io/samarthf/notes-frontend
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: notes-frontend
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: notes-frontend
+  policy:
+    semver:
+      range: ">=1.0.0"
+---
+# 3. ImageUpdateAutomation: write the newest tags into Git and push to main
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: notes-dev
+  namespace: flux-system
+spec:
+  interval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: fluxcdbot
+        email: fluxcdbot@users.noreply.github.com
+      messageTemplate: |
+        chore(dev): update image tags
+
+        {{ range $resource, $changes := .Changed.Objects -}}
+        {{- range $_, $change := $changes }}
+        - {{ $change.OldValue }} -> {{ $change.NewValue }}
+        {{- end }}
+        {{- end }}
+    push:
+      branch: main
+  update:
+    path: ./k8s/overlays/dev    
+    strategy: Setters          
